@@ -1,138 +1,117 @@
-🏋️ GymManagement - Hệ Thống Quản Lý Phòng Tập Gym
+# 🏋️ GymManagement
 
-Ứng dụng Desktop quản lý phòng tập Gym xây dựng trên nền tảng .NET 10 (Windows Forms) kết hợp Entity Framework Core và SQL Server LocalDB. Hệ thống hỗ trợ đầy đủ nghiệp vụ từ quản lý hội viên, gói tập, đăng ký thẻ, tạo thẻ QR tự động cho đến điểm danh bằng Camera quét mã QR thời gian thực.
+Ứng dụng desktop quản lý phòng tập gym, được xây dựng bằng **C#**, **Windows Forms trên .NET 10** và **SQL Server**. Ứng dụng hỗ trợ quản lý hội viên, gói tập, đăng ký thẻ, tạo thẻ QR và điểm danh bằng webcam hoặc nhập mã.
 
-✨ Tính Năng Chính
+## ✨ Tính năng
 
-Đăng nhập & Phân quyền hệ thống (DangNhap, TrangChu)
+- **Đăng nhập:** tài khoản nhân viên và quản trị viên; mật khẩu được băm bằng PBKDF2-SHA256.
+- **Quản lý hội viên:** thêm, sửa, xóa, tìm kiếm và kiểm tra dữ liệu hội viên.
+- **Quản lý gói tập:** cấu hình gói, thời hạn, giá và trạng thái kinh doanh.
+- **Đăng ký gói:** đăng ký hoặc gia hạn gói hội viên và tính ngày hết hạn.
+- **Thẻ hội viên QR:** tạo thẻ có mã QR, xem trước và lưu dưới dạng ảnh PNG.
+- **Điểm danh:** quét QR bằng webcam hoặc nhập mã hội viên/số điện thoại; kiểm tra trạng thái gói và lưu lịch sử check-in.
+- **Tài khoản nhân viên:** quản lý tài khoản, vai trò và trạng thái hoạt động.
 
-Xác thực tài khoản nhân viên / quản trị viên với mật khẩu mã hóa (PasswordHelper).
+## 🧰 Công nghệ
 
-Điều hướng giao diện trực quan theo từng phân hệ chức năng.
+- .NET 10 (`net10.0-windows`), C# và Windows Forms
+- SQL Server hoặc SQL Server Express LocalDB
+- Entity Framework Core 9 với SQL Server provider
+- [QRCoder](https://www.nuget.org/packages/QRCoder) để tạo QR
+- AForge.Video và AForge.Video.DirectShow để lấy hình ảnh từ webcam
+- ZXing.Net để giải mã QR
 
-Quản lý Hội viên (FrmHoiVien)
+## 📁 Cấu trúc dự án
 
-Thêm, sửa, xóa, tìm kiếm thông tin hội viên (Mã HV, Họ tên, SĐT, Giới tính, Ngày sinh, Trạng thái).
+```text
+.
+├── GymManagement.slnx
+├── .gitignore
+└── GymManagement/
+    ├── Data/
+    │   ├── Database_QuanLyPhongGym.sql
+    │   └── GymDbContext.cs
+    ├── Forms/          # Đăng nhập, trang chủ và các màn hình nghiệp vụ
+    ├── Models/         # Hội viên, gói tập, đăng ký, điểm danh, tài khoản
+    ├── Utils/          # Băm mật khẩu, QR và kiểm tra dữ liệu
+    ├── GymManagement.csproj
+    └── Program.cs
+```
 
-Kiểm tra hợp lệ dữ liệu đầu vào (ValidationHelper).
+## 🚀 Yêu cầu
 
-Quản lý Gói tập (FrmGoiTap)
+- Windows 10/11
+- .NET 10 SDK
+- SQL Server Express LocalDB (được cài cùng Visual Studio) hoặc một SQL Server instance
+- Webcam, nếu muốn điểm danh bằng QR trực tiếp
 
-Thiết lập các gói tập (Gói ngày, gói tháng, gói năm, PT...) kèm thời hạn sử dụng và mức giá.
+## ⚙️ Cài đặt và chạy
 
-Đăng ký Gói tập & Cấp Thẻ QR (FrmDangKyGoi, QrHelper)
+### 1. Lấy mã nguồn và khôi phục thư viện
 
-Đăng ký gói mới hoặc gia hạn gói tập cho hội viên, tự động tính ngày hết hạn.
+Mở `GymManagement.slnx` trong Visual Studio 2026 hoặc chạy từ thư mục gốc repository:
 
-Tự động khởi tạo Thẻ Hội Viên tích hợp mã QR ngay sau khi đăng ký thành công, hỗ trợ xem trước và xuất file ảnh .PNG để in thẻ hoặc gửi cho khách hàng.
+```powershell
+dotnet restore .\GymManagement.slnx
+```
 
-Điểm danh Hội viên thông minh (FrmDiemDanh)
+### 2. Tạo cơ sở dữ liệu
 
-Quét mã QR trực tiếp qua Webcam: Tự động nhận diện mã QR trên thẻ/điện thoại hội viên, phát âm thanh thông báo và ghi nhận lượt check-in.
+Mở và chạy `GymManagement/Data/Database_QuanLyPhongGym.sql` bằng SQL Server Management Studio (SSMS) hoặc công cụ SQL Server tương đương. Script tạo database `QuanLyPhongGym` cùng các bảng và dữ liệu mẫu.
 
-Nhập mã nhanh: Hỗ trợ nhập trực tiếp Mã hội viên hoặc Số điện thoại và nhấn Enter (tương thích với máy quét mã vạch cầm tay USB).
+> **Cảnh báo:** Script sẽ xóa database `QuanLyPhongGym` hiện có trước khi tạo lại. Không chạy trên database chứa dữ liệu cần giữ; hãy sao lưu trước.
 
-Kiểm tra trạng thái thẻ tự động: Cảnh báo ngay lập tức nếu thẻ hội viên đã hết hạn hoặc chưa đăng ký gói tập.
+### 3. Cấu hình kết nối
 
-Theo dõi lịch sử điểm danh trong ngày và toàn bộ lịch sử ra/vào phòng tập.
+Ứng dụng đọc chuỗi kết nối từ biến môi trường `QUANLYPHONGGYM_CONNECTION`. Nếu không đặt biến này, ứng dụng mặc định kết nối tới SQL Server LocalDB:
 
-Quản lý Tài khoản Nhân viên (FrmTaiKhoan)
+```text
+Server=(localdb)\MSSQLLocalDB;Database=QuanLyPhongGym;Trusted_Connection=True;TrustServerCertificate=True;
+```
 
-Quản lý danh sách tài khoản đăng nhập hệ thống (TenDangNhap, HoTenNV, vai trò, trạng thái hoạt động).
+Để sử dụng LocalDB trong PowerShell:
 
-🛠️ Công Nghệ & Thư Viện Sử Dụng
+```powershell
+$env:QUANLYPHONGGYM_CONNECTION = 'Server=(localdb)\MSSQLLocalDB;Database=QuanLyPhongGym;Trusted_Connection=True;TrustServerCertificate=True;'
+dotnet run --project .\GymManagement\GymManagement.csproj
+```
 
-Nền tảng: .NET 10.0 (net10.0-windows) - C# Windows Forms
+Với SQL Server Express, thay bằng instance phù hợp trên máy, ví dụ:
 
-Cơ sở dữ liệu: SQL Server LocalDB / SQL Server
+```powershell
+$env:QUANLYPHONGGYM_CONNECTION = 'Server=localhost\SQLEXPRESS;Database=QuanLyPhongGym;Trusted_Connection=True;TrustServerCertificate=True;'
+dotnet run --project .\GymManagement\GymManagement.csproj
+```
 
-ORM: Entity Framework Core (Microsoft.EntityFrameworkCore.SqlServer)
+> Đặt tên database trong chuỗi kết nối là `QuanLyPhongGym` (không phân biệt chữ hoa/thường theo cấu hình SQL Server thông thường). Biến môi trường được đặt trong cửa sổ PowerShell hiện tại; đặt lại nếu mở cửa sổ mới.
 
-Thư viện NuGet tích hợp:
+Bạn cũng có thể mở solution trong Visual Studio, chọn project `GymManagement` làm project khởi chạy rồi nhấn **F5**.
 
-QRCoder: Tạo hình ảnh mã QR và thiết kế thẻ hội viên.
+### 4. Đăng nhập và dùng thử
 
-AForge.Video & AForge.Video.DirectShow: Kết nối và thu luồng hình ảnh từ Webcam.
+Script cơ sở dữ liệu thêm hai tài khoản mẫu: `admin` và `nhanvien`, cùng dữ liệu hội viên/gói tập minh họa. Mật khẩu mẫu được lưu dưới dạng hash trong script; hãy dùng thông tin đăng nhập được cấp cho môi trường của bạn và đổi thông tin mẫu trước khi sử dụng thực tế.
 
-ZXing.Net & ZXing.Net.Bindings.Windows.Compatibility: Giải mã QR Code từ khung hình Camera theo thời gian thực.
+Quy trình cơ bản:
 
-📂 Cấu Trúc Thư Mục Dự Án
+1. Đăng nhập vào ứng dụng.
+2. Tạo hội viên trong mục **Hội viên**.
+3. Chọn hội viên và gói tập trong mục **Đăng ký gói**; lưu ảnh thẻ QR nếu cần.
+4. Mở mục **Điểm danh**, bật camera để quét QR hoặc nhập mã hội viên/số điện thoại.
 
-GymManagement/
-├── Data/                   # Cấu hình DbContext kết nối SQL Server
-├── Forms/                  # Giao diện và xử lý nghiệp vụ các màn hình
-│   ├── DangNhap.cs         # Màn hình đăng nhập
-│   ├── TrangChu.cs         # Giao diện điều hướng chính
-│   ├── FrmHoiVien.cs       # Quản lý hội viên
-│   ├── FrmGoiTap.cs        # Quản lý gói tập
-│   ├── FrmDangKyGoi.cs     # Đăng ký gói tập & xuất thẻ QR
-│   ├── FrmDiemDanh.cs      # Điểm danh bằng Camera QR / nhập mã
-│   └── FrmTaiKhoan.cs      # Quản lý tài khoản nhân viên
-├── Models/                 # Các thực thể dữ liệu (Entity Models)
-│   ├── HoiVien.cs
-│   ├── GoiTap.cs
-│   ├── DangKyGoi.cs
-│   ├── DiemDanh.cs
-│   └── TaiKhoan.cs
-├── Utils/                  # Các lớp tiện ích dùng chung
-│   ├── PasswordHelper.cs   # Mã hóa & kiểm tra mật khẩu
-│   ├── QRHelper.cs         # Tạo ảnh QR & thẻ hội viên
-│   └── ValidationHelper.cs # Kiểm tra định dạng SĐT, dữ liệu nhập
-└── Program.cs              # Điểm khởi chạy ứng dụng
+## 🧪 Build
 
+Từ thư mục gốc repository:
 
-🚀 Hướng Dẫn Cài Đặt & Chạy Dự Án
+```powershell
+dotnet build .\GymManagement.slnx
+```
 
-1. Yêu cầu môi trường
+## 🔐 Lưu ý bảo mật
 
-Visual Studio 2022 (phiên bản hỗ trợ .NET 10 SDK) hoặc Visual Studio 2026.
+- Không đưa chuỗi kết nối có thông tin đăng nhập, mật khẩu thật hoặc dữ liệu cá nhân thật vào Git.
+- Dữ liệu trong script SQL chỉ dành cho mục đích khởi tạo/thử nghiệm. Thay tài khoản và dữ liệu mẫu trước khi triển khai.
+- Chuỗi kết nối SQL Server có thể được cung cấp qua biến môi trường `QUANLYPHONGGYM_CONNECTION`; tránh ghi thông tin xác thực trực tiếp vào mã nguồn.
 
-.NET 10.0 SDK.
+## 📄 Giấy phép
 
-SQL Server hoặc SQL Server Express LocalDB.
-
-Webcam (tùy chọn, dùng để test tính năng quét mã QR).
-
-2. Các bước cài đặt
-
-Mở dự án: Mở file GymManagement.sln bằng Visual Studio.
-
-Khôi phục gói NuGet: Visual Studio sẽ tự động tải các gói cần thiết, hoặc chạy lệnh sau trong Package Manager Console:
-
-dotnet restore
-
-
-Cấu hình chuỗi kết nối Database:
-
-Kiểm tra chuỗi kết nối trong thư mục Data/ (hoặc App.config / appsettings.json tùy cấu hình hiện tại của bạn) để đảm bảo trỏ đúng tới instance SQL Server trên máy.
-
-Chạy script tạo database hoặc cập nhật migration (nếu dùng EF Core Migrations):
-
-Update-Database
-
-
-Chạy ứng dụng: Nhấn F5 hoặc nút Start trên thanh công cụ Visual Studio.
-
-📋 Quy Trình Sử Dụng Nhanh
-
-Đăng nhập vào hệ thống bằng tài khoản quản trị/nhân viên.
-
-Vào mục Hội viên để thêm thông tin khách hàng mới (ví dụ mã HV001).
-
-Vào mục Đăng ký gói, chọn hội viên và gói tập -> bấm Đăng ký. Cửa sổ Thẻ QR Hội Viên sẽ tự động hiển thị để lưu thành ảnh .PNG.
-
-Chuyển sang mục Điểm danh:
-
-Bấm 📷 Bật Cam và đưa ảnh mã QR vào trước camera, hoặc
-
-Nhập trực tiếp HV001 (hoặc SĐT) vào ô nhập mã và nhấn Enter để hoàn tất check-in.
-
-Chạy kết nối với SQL
-
-LocalDB:
-set QUANLYPHONGGYM_CONNECTION=Server=(localdb)\MSSQLLocalDB;Database=QuanLyPhongGym;Trusted_Connection=True;TrustServerCertificate=True;
-dotnet run
-
-SQL Server:
-set QUANLYPHONGGYM_CONNECTION=Server=localhost\SQLEXPRESS;Database=QuanLyPhongGym;Trusted_Connection=True;TrustServerCertificate=True;
-dotnet run
+Chưa khai báo giấy phép. Hãy liên hệ chủ dự án trước khi sử dụng hoặc phân phối lại nếu bạn cần quyền sử dụng rõ ràng.

@@ -1,4 +1,4 @@
-SE master;
+USE master;
 GO
 IF DB_ID(N'QuanLyPhongGym') IS NOT NULL
 BEGIN
